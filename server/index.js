@@ -7,7 +7,7 @@ const cors = require('cors');
 const app = express();
 app.use(cors());
 app.use(express.json());
-
+app.use('/api/committees', require('./routes/committee'));
 app.get('/', (req, res) => {
   res.send('QistLog API is running');
 });
