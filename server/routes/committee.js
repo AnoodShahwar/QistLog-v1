@@ -11,5 +11,12 @@ router.post('/', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
-
+router.get('/', async (req, res) => {
+  try {
+    const committees = await Committee.find();
+    res.json(committees);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 module.exports = router;
