@@ -99,4 +99,12 @@ router.get('/:id/dashboard', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+router.get('/:id/members', async (req, res) => {
+  try {
+    const members = await Member.find({ committee: req.params.id }).sort('turnNumber');
+    res.json(members);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 module.exports = router;
