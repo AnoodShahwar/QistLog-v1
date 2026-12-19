@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const API = 'http://localhost:5000/api';
 
-function RecordPaymentModal({ committeeId, members, onClose, onRecorded }) {
+function RecordPaymentModal({ committeeId, members, memberCount, onClose, onRecorded }) {
   const [memberId, setMemberId] = useState(members[0]?._id || '');
   const [cycleNumber, setCycleNumber] = useState(1);
   const [amount, setAmount] = useState('');
@@ -45,7 +45,11 @@ function RecordPaymentModal({ committeeId, members, onClose, onRecorded }) {
         </select>
 
         <label>Cycle number</label>
-        <input type="number" value={cycleNumber} onChange={(e) => setCycleNumber(e.target.value)} required />
+                <select value={cycleNumber} onChange={(e) => setCycleNumber(e.target.value)}>
+          {Array.from({ length: memberCount }, (_, i) => i + 1).map((n) => (
+            <option key={n} value={n}>Cycle {n}</option>
+          ))}
+        </select>
 
         <label>Amount (PKR)</label>
         <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} required />

@@ -76,6 +76,7 @@ function handleRecorded() {
   <RecordPaymentModal
     committeeId={committeeId}
     members={members}
+    memberCount={committee.memberCount}
     onClose={() => setShowPay(false)}
     onRecorded={handleRecorded}
   />

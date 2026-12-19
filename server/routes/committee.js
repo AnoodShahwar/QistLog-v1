@@ -54,6 +54,19 @@ router.post('/:id/payments', async (req, res) => {
     if (!member) {
       return res.status(404).json({ error: 'Member not found in this committee' });
     }
+        const cycleNumber = Number(req.body.cycleNumber);
+            if (!Number.isInteger(cycleNumber) || cycleNumber < 1 || cycleNumber > committee.memberCount) {
+      return res.status(400).json({ error: `Cycle must be between 1 and ${committee.memberCount}` });
+    }
+    const existing = await Payment.find({ committee: req.params.id, member: member._id, cycleNumber });
+    const alreadyPaid = existing.reduce((sum, p) => sum + p.amount, 0);
+    const owed = committee.amount - alreadyPaid;
+    if (owed <= 0) {
+      return res.status(400).json({ error: `${member.name} has already paid in full for cycle ${cycleNumber}` });
+    }
+    if (Number(req.body.amount) > owed) {
+      return res.status(400).json({ error: `${member.name} only owes PKR ${owed} for cycle ${cycleNumber}` });
+    }
     const payment = await Payment.create({ ...req.body, committee: req.params.id });
     res.status(201).json(payment);
   } catch (err) {
@@ -103,6 +116,26 @@ router.get('/:id/members', async (req, res) => {
   try {
     const members = await Member.find({ committee: req.params.id }).sort('turnNumber');
     res.json(members);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+router.get('/:id/cycles', async (req, res) => {
+  try {
+    const committee = await Committee.findById(req.params.id);
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
+    const payments = await Payment.find({ committee: committee._id });
+    const target = committee.amount * committee.memberCount;
+    const cycles = [];
+    for (let n = 1; n <= committee.memberCount; n++) {
+      const collected = payments
+        .filter((p) => p.cycleNumber === n)
+        .reduce((sum, p) => sum + p.amount, 0);
+      cycles.push({ cycle: n, complete: collected >= target });
+    }
+    res.json(cycles);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
