@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import CreateCommitteeModal from './CreateCommitteeModal';
+import CommitteePage from './CommitteePage';
 
 const API = 'http://localhost:5000/api';
 
@@ -11,6 +12,7 @@ function formatMoney(amount) {
 function App() {
   const [committees, setCommittees] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
 
   function loadCommittees() {
     fetch(`${API}/committees`)
@@ -26,7 +28,13 @@ function App() {
     setShowCreate(false);
     loadCommittees();
   }
-
+if (selectedId) {
+  return (
+    <div className="page">
+      <CommitteePage committeeId={selectedId} onBack={() => setSelectedId(null)} />
+    </div>
+  );
+}
   return (
     <div className="page">
       <h1>QistLog</h1>
@@ -36,7 +44,7 @@ function App() {
       </div>
 
       {committees.map((c) => (
-        <div className="card" key={c._id}>
+        <div className="card clickable" key={c._id} onClick={() => setSelectedId(c._id)}>
           <h3>{c.name}</h3>
           <p className="muted">
             {formatMoney(c.amount)} · {c.cycleType} · {c.memberCount} members
