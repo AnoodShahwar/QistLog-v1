@@ -1,5 +1,5 @@
-import { useState } from 'react';
 
+import { useState, useEffect } from 'react';
 const API = 'http://localhost:5000/api';
 
 function RecordPaymentModal({ committeeId, members, memberCount, onClose, onRecorded }) {
@@ -7,6 +7,17 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
   const [cycleNumber, setCycleNumber] = useState(1);
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
+    const [cycles, setCycles] = useState([]);
+
+  useEffect(() => {
+    fetch(`${API}/committees/${committeeId}/cycles`)
+      .then((res) => res.json())
+      .then((data) => {
+        setCycles(data);
+        const firstOpen = data.find((c) => !c.complete);
+        if (firstOpen) setCycleNumber(firstOpen.cycle);
+      });
+  }, [committeeId]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -45,9 +56,11 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
         </select>
 
         <label>Cycle number</label>
-                <select value={cycleNumber} onChange={(e) => setCycleNumber(e.target.value)}>
-          {Array.from({ length: memberCount }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>Cycle {n}</option>
+                        <select value={cycleNumber} onChange={(e) => setCycleNumber(e.target.value)}>
+          {cycles.map((c) => (
+            <option key={c.cycle} value={c.cycle} disabled={c.complete}>
+              Cycle {c.cycle}{c.complete ? ' · done' : ''}
+            </option>
           ))}
         </select>
 

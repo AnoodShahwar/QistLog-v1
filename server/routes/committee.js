@@ -38,6 +38,18 @@ router.post('/:id/members', async (req, res) => {
     if (!committee) {
       return res.status(404).json({ error: 'Committee not found' });
     }
+        const turn = Number(req.body.turnNumber);
+    if (!Number.isInteger(turn) || turn < 1 || turn > committee.memberCount) {
+      return res.status(400).json({ error: `Turn must be between 1 and ${committee.memberCount}` });
+    }
+    const memberTotal = await Member.countDocuments({ committee: req.params.id });
+    if (memberTotal >= committee.memberCount) {
+      return res.status(400).json({ error: `This committee already has ${committee.memberCount} members` });
+    }
+    const turnTaken = await Member.findOne({ committee: req.params.id, turnNumber: turn });
+    if (turnTaken) {
+      return res.status(400).json({ error: `Turn ${turn} is already taken by ${turnTaken.name}` });
+    }
     const member = await Member.create({ ...req.body, committee: req.params.id });
     res.status(201).json(member);
   } catch (err) {
@@ -136,6 +148,22 @@ router.get('/:id/cycles', async (req, res) => {
       cycles.push({ cycle: n, complete: collected >= target });
     }
     res.json(cycles);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+router.delete('/:id/members/:memberId', async (req, res) => {
+  try {
+    const member = await Member.findOne({ _id: req.params.memberId, committee: req.params.id });
+    if (!member) {
+      return res.status(404).json({ error: 'Member not found in this committee' });
+    }
+    const paymentCount = await Payment.countDocuments({ member: member._id });
+    if (paymentCount > 0) {
+      return res.status(400).json({ error: `${member.name} has payments recorded, so they can't be removed` });
+    }
+    await member.deleteOne();
+    res.json({ message: 'Member removed' });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

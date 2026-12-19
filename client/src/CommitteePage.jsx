@@ -38,6 +38,19 @@ function handleRecorded() {
   setShowPay(false);
   setRefreshKey((k) => k + 1);
 }
+  async function handleDelete(member) {
+    if (!window.confirm(`Remove ${member.name} from this committee?`)) return;
+    const res = await fetch(`${API}/committees/${committeeId}/members/${member._id}`, {
+      method: 'DELETE',
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error);
+      return;
+    }
+    loadMembers();
+    setRefreshKey((k) => k + 1);
+  }
   if (!committee) {
     return <p className="muted">Loading...</p>;
   }
@@ -58,9 +71,10 @@ function handleRecorded() {
 
       {members.length === 0 && <p className="muted">No members yet.</p>}
       {members.map((m) => (
-        <div className="card" key={m._id}>
+                <div className="card" key={m._id}>
           <h3>{m.turnNumber}. {m.name}</h3>
           <p className="muted">{m.phone}</p>
+          <button className="btn btn-light" onClick={() => handleDelete(m)}>Remove</button>
         </div>
       ))}
 
