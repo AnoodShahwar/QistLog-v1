@@ -1,11 +1,13 @@
-require('dns').setServers(['8.8.8.8', '1.1.1.1']);
+if (!process.env.RENDER) {
+  require('dns').setServers(['8.8.8.8', '1.1.1.1']);
+}
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+app.use(cors(process.env.CLIENT_URL ? { origin: process.env.CLIENT_URL } : undefined));
 app.use(express.json());
 app.use('/api/committees', require('./routes/committee'));
 app.get('/', (req, res) => {
