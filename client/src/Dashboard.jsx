@@ -35,6 +35,7 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
 
   const targetPot = data.amountPerMember * memberCount;
   const percent = targetPot > 0 ? Math.round((data.totalCollected / targetPot) * 100) : 0;
+  const nextCycle = cycles.find((c) => c.cycle === cycle + 1);
 
   return (
     <div className="card">
@@ -49,16 +50,22 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         </select>
       </div>
 
+      <div className="pot">
+        <p className="pot-label">Total pot</p>
+        <p className="pot-amount">{formatMoney(targetPot)}</p>
+        <p className="pot-sub">
+          Cycle {cycle} of {memberCount}
+          {nextCycle && ` · next cycle opens ${new Date(nextCycle.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+        </p>
+        <div className="bar">
+          <div className="bar-fill" style={{ width: `${percent}%` }}></div>
+        </div>
+        <p className="pot-sub">Collected {formatMoney(data.totalCollected)} ({percent}%)</p>
+      </div>
+
       <div className="payout">
         <p className="muted">Receives payout</p>
         <p className="payout-name">{data.payoutTo || `No member has turn ${cycle} yet`}</p>
-      </div>
-
-      <p className="muted">
-        Collected {formatMoney(data.totalCollected)} of {formatMoney(targetPot)} ({percent}%)
-      </p>
-      <div className="bar">
-        <div className="bar-fill" style={{ width: `${percent}%` }}></div>
       </div>
 
       {data.members.map((m) => (
