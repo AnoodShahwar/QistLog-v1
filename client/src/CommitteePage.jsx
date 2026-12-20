@@ -110,7 +110,10 @@ function CommitteePage({ committeeId, onBack, onDeleted }) {
             <span className="chip">{committee.memberCount} members</span>
           </div>
         </div>
-        <button className="btn" onClick={() => setShowPay(true)}>Record payment</button>
+                <div className="head-actions">
+          <button className="btn btn-danger-outline" onClick={askDeleteCommittee}>Delete</button>
+          <button className="btn" onClick={() => setShowPay(true)}>Record payment</button>
+        </div>
       </div>
 
       <div className="layout">
@@ -147,10 +150,6 @@ function CommitteePage({ committeeId, onBack, onDeleted }) {
             ))}
           </div>
         </div>
-      </div>
-
-      <div className="page-foot">
-        <button className="btn btn-light" onClick={askDeleteCommittee}>Delete committee</button>
       </div>
 
       {showAdd && (

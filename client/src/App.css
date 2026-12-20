@@ -735,3 +735,21 @@ a.btn {
   display: flex;
   gap: 8px;
 }
+.head-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--unpaid-text);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--unpaid-bg);
+}
+
+.page-head {
+  flex-wrap: wrap;
+}
