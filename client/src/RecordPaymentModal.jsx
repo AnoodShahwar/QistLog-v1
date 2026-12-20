@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-const API = 'http://localhost:5000/api';
+import { API } from './api';
 
 function RecordPaymentModal({ committeeId, members, memberCount, onClose, onRecorded }) {
   const [memberId, setMemberId] = useState(members[0]?._id || '');

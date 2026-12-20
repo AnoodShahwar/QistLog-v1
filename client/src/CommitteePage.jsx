@@ -5,7 +5,7 @@ import RecordPaymentModal from './RecordPaymentModal';
 import ConfirmModal from './ConfirmModal';
 import Loading from './Loading';
 
-const API = 'http://localhost:5000/api';
+import { API } from './api';
 
 function formatMoney(amount) {
   return `PKR ${Number(amount).toLocaleString('en-US')}`;

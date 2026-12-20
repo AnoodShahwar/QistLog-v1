@@ -3,7 +3,7 @@ import MessageModal from './MessageModal';
 import Loading from './Loading';
 import CountUp from './CountUp';
 
-const API = 'http://localhost:5000/api';
+import { API } from './api';
 
 function formatMoney(amount) {
   return `PKR ${Number(amount).toLocaleString('en-US')}`;
