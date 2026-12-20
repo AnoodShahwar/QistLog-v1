@@ -344,3 +344,148 @@ a.btn {
 @media (min-width: 1200px) {
   .committee-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.back-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 16px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.page-head h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 14px;
+}
+
+.tl-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+}
+
+.tl-done {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #06201D;
+  font-weight: 700;
+}
+
+.tl-open {
+  border-color: var(--teal);
+  color: var(--ink);
+}
+
+.tl-future {
+  opacity: 0.6;
+}
+
+.tl-current {
+  border-color: var(--gold);
+  border-width: 2px;
+  color: var(--gold-light);
+}
+
+.tl-done.tl-current {
+  color: #06201D;
+}
+
+.tl-line {
+  flex: 1;
+  height: 2px;
+  min-width: 6px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tl-line-done {
+  background: var(--teal);
+}
+
+.member-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.ring-paid { border-color: var(--paid-text); color: var(--paid-text); }
+.ring-partial { border-color: var(--partial-text); color: var(--partial-text); }
+.ring-unpaid { border-color: var(--unpaid-text); color: var(--unpaid-text); }
+.ring-payout { border-color: var(--gold); color: var(--gold-light); }
+
+.member-name {
+  margin: 0;
+  font-size: 14px;
+}
+
+.member-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.payout-tag {
+  color: var(--gold-light);
+}
+.remove-btn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  color: var(--unpaid-text);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.layout-side .card {
+  margin-bottom: 0;
+}

@@ -1,10 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import MessageModal from './MessageModal';
 
 const API = 'http://localhost:5000/api';
 
 function formatMoney(amount) {
   return `PKR ${Number(amount).toLocaleString('en-US')}`;
+}
+
+function initials(name) {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 function Dashboard({ committeeId, memberCount, refreshKey }) {
@@ -37,6 +46,15 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
   const percent = targetPot > 0 ? Math.round((data.totalCollected / targetPot) * 100) : 0;
   const nextCycle = cycles.find((c) => c.cycle === cycle + 1);
 
+  function dotClass(c) {
+    let cls = 'tl-dot';
+    if (c.complete) cls += ' tl-done';
+    else if (!c.started) cls += ' tl-future';
+    else cls += ' tl-open';
+    if (c.cycle === cycle) cls += ' tl-current';
+    return cls;
+  }
+
   return (
     <div className="card">
       <div className="row">
@@ -48,6 +66,17 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="timeline">
+        {cycles.map((c, i) => (
+          <Fragment key={c.cycle}>
+            {i > 0 && <div className={`tl-line ${cycles[i - 1].complete ? 'tl-line-done' : ''}`}></div>}
+            <button className={dotClass(c)} onClick={() => setCycle(c.cycle)} aria-label={`Cycle ${c.cycle}`}>
+              {c.complete ? '✓' : c.cycle}
+            </button>
+          </Fragment>
+        ))}
       </div>
 
       <div className="pot">
@@ -63,19 +92,29 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         <p className="pot-sub">Collected {formatMoney(data.totalCollected)} ({percent}%)</p>
       </div>
 
-      <div className="payout">
-        <p className="muted">Receives payout</p>
-        <p className="payout-name">{data.payoutTo || `No member has turn ${cycle} yet`}</p>
-      </div>
+      {!data.payoutTo && <p className="muted">No member has turn {cycle} yet</p>}
 
-      {data.members.map((m) => (
-        <div className="member-row" key={m.turnNumber}>
-          <span>{m.turnNumber}. {m.member}</span>
-          <span className={`pill pill-${m.status}`}>
-            {m.status === 'paid' ? 'paid' : `owes ${formatMoney(m.owed)}`}
-          </span>
-        </div>
-      ))}
+      {data.members.map((m) => {
+        const isPayout = m.turnNumber === cycle;
+        return (
+          <div className="member-row" key={m.turnNumber}>
+            <div className="member-left">
+              <div className={`avatar ring-${m.status} ${isPayout ? 'ring-payout' : ''}`}>
+                {initials(m.member)}
+              </div>
+              <div>
+                <p className="member-name">{m.member}</p>
+                <p className={`member-sub ${isPayout ? 'payout-tag' : ''}`}>
+                  {isPayout ? 'receives the pot' : `Turn ${m.turnNumber}`}
+                </p>
+              </div>
+            </div>
+            <span className={`pill pill-${m.status}`}>
+              {m.status === 'paid' ? 'paid' : `owes ${formatMoney(m.owed)}`}
+            </span>
+          </div>
+        );
+      })}
 
       <button className="btn" onClick={() => setShowMsg(true)}>Generate message</button>
 

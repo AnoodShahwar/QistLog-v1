@@ -9,6 +9,15 @@ function formatMoney(amount) {
   return `PKR ${Number(amount).toLocaleString('en-US')}`;
 }
 
+function initials(name) {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 function CommitteePage({ committeeId, onBack }) {
   const [committee, setCommittee] = useState(null);
   const [members, setMembers] = useState([]);
@@ -60,32 +69,52 @@ function CommitteePage({ committeeId, onBack }) {
 
   return (
     <div>
-      <button className="btn btn-light back" onClick={onBack}>Back</button>
-      <h2>{committee.name}</h2>
-      <p className="muted">
-        {formatMoney(committee.amount)} · {committee.cycleType} · {committee.memberCount} members
-      </p>
-      <button className="btn back" onClick={() => setShowPay(true)}>Record payment</button>
+            <button className="back-link" onClick={onBack}>← Your committees</button>
+            <div className="page-head">
+        <div>
+          <h2>{committee.name}</h2>
+          <div>
+            <span className="chip">{formatMoney(committee.amount)}</span>
+            <span className="chip">{committee.cycleType}</span>
+            <span className="chip">{committee.memberCount} members</span>
+          </div>
+        </div>
+        <button className="btn" onClick={() => setShowPay(true)}>Record payment</button>
+      </div>
 
       <div className="layout">
         <div className="layout-main">
           <Dashboard committeeId={committeeId} memberCount={committee.memberCount} refreshKey={refreshKey} />
         </div>
 
-        <div className="layout-side">
-          <div className="row">
-            <h3>Members</h3>
-            <button className="btn" onClick={() => setShowAdd(true)}>Add member</button>
-          </div>
-
-          {members.length === 0 && <p className="muted">No members yet.</p>}
-          {members.map((m) => (
-            <div className="card" key={m._id}>
-              <h3>{m.turnNumber}. {m.name}</h3>
-              <p className="muted">{m.phone}</p>
-              <button className="btn btn-light" onClick={() => handleDelete(m)}>Remove</button>
+                <div className="layout-side">
+          <div className="card">
+            <div className="row">
+              <h3>Manage members</h3>
+              <button
+                className="btn"
+                onClick={() => setShowAdd(true)}
+                disabled={members.length >= committee.memberCount}
+              >
+                Add
+              </button>
             </div>
-          ))}
+            <p className="muted small">{members.length} of {committee.memberCount} added</p>
+
+            {members.length === 0 && <p className="muted">No members yet.</p>}
+            {members.map((m) => (
+              <div className="member-row" key={m._id}>
+                <div className="member-left">
+                  <div className="avatar">{initials(m.name)}</div>
+                  <div>
+                    <p className="member-name">{m.turnNumber}. {m.name}</p>
+                    <p className="member-sub">{m.phone}</p>
+                  </div>
+                </div>
+                <button className="remove-btn" onClick={() => handleDelete(m)}>Remove</button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
