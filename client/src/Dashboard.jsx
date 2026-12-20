@@ -1,5 +1,7 @@
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import MessageModal from './MessageModal';
+import Loading from './Loading';
+import CountUp from './CountUp';
 
 const API = 'http://localhost:5000/api';
 
@@ -37,7 +39,19 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         if (started.length > 0) setCycle(started[started.length - 1].cycle);
       });
   }, [committeeId]);
+  const [celebrate, setCelebrate] = useState(false);
+  const prev = useRef(null);
 
+  useEffect(() => {
+    if (!data) return;
+    const target = data.amountPerMember * memberCount;
+    const complete = target > 0 && data.totalCollected >= target;
+    if (prev.current && prev.current.cycle === data.cycle && !prev.current.complete && complete) {
+      setCelebrate(true);
+      setTimeout(() => setCelebrate(false), 2500);
+    }
+    prev.current = { cycle: data.cycle, complete };
+  }, [data, memberCount]);
   if (!data) {
         return <Loading />;
   }
@@ -79,9 +93,14 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         ))}
       </div>
 
-      <div className="pot">
+            <div className={`pot ${celebrate ? 'pot-glow' : ''}`}>
+        {celebrate && (
+          <div className="confetti" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ '--i': i }}></span>)}
+          </div>
+        )}
         <p className="pot-label">Total pot</p>
-        <p className="pot-amount">{formatMoney(targetPot)}</p>
+                <p className="pot-amount"><CountUp value={targetPot} format={formatMoney} /></p>
         <p className="pot-sub">
           Cycle {cycle} of {memberCount}
           {nextCycle && ` · next cycle opens ${new Date(nextCycle.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
@@ -89,7 +108,7 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         <div className="bar">
           <div className="bar-fill" style={{ width: `${percent}%` }}></div>
         </div>
-        <p className="pot-sub">Collected {formatMoney(data.totalCollected)} ({percent}%)</p>
+                <p className="pot-sub">Collected <CountUp value={data.totalCollected} format={formatMoney} /> ({percent}%)</p>
       </div>
 
       {!data.payoutTo && <p className="muted">No member has turn {cycle} yet</p>}
