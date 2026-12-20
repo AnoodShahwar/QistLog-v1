@@ -14,12 +14,23 @@ function cycleStart(committee, n) {
 
 router.post('/', async (req, res) => {
   try {
+    const { name, amount, memberCount } = req.body;
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ error: 'Name is required' });
+    }
+    if (!(Number(amount) > 0)) {
+      return res.status(400).json({ error: 'Amount must be more than 0' });
+    }
+    if (!Number.isInteger(Number(memberCount)) || Number(memberCount) < 2) {
+      return res.status(400).json({ error: 'A committee needs at least 2 members' });
+    }
     const committee = await Committee.create(req.body);
     res.status(201).json(committee);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
+
 router.get('/', async (req, res) => {
   try {
     const committees = await Committee.find();
@@ -28,6 +39,7 @@ router.get('/', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
 router.get('/:id', async (req, res) => {
   try {
     const committee = await Committee.findById(req.params.id);
@@ -39,13 +51,14 @@ router.get('/:id', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
 router.post('/:id/members', async (req, res) => {
   try {
     const committee = await Committee.findById(req.params.id);
     if (!committee) {
       return res.status(404).json({ error: 'Committee not found' });
     }
-        const turn = Number(req.body.turnNumber);
+    const turn = Number(req.body.turnNumber);
     if (!Number.isInteger(turn) || turn < 1 || turn > committee.memberCount) {
       return res.status(400).json({ error: `Turn must be between 1 and ${committee.memberCount}` });
     }
@@ -63,6 +76,7 @@ router.post('/:id/members', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
 router.post('/:id/payments', async (req, res) => {
   try {
     const committee = await Committee.findById(req.params.id);
@@ -73,13 +87,16 @@ router.post('/:id/payments', async (req, res) => {
     if (!member) {
       return res.status(404).json({ error: 'Member not found in this committee' });
     }
-        const cycleNumber = Number(req.body.cycleNumber);
-            if (!Number.isInteger(cycleNumber) || cycleNumber < 1 || cycleNumber > committee.memberCount) {
+    const cycleNumber = Number(req.body.cycleNumber);
+    if (!Number.isInteger(cycleNumber) || cycleNumber < 1 || cycleNumber > committee.memberCount) {
       return res.status(400).json({ error: `Cycle must be between 1 and ${committee.memberCount}` });
     }
-        const opensOn = cycleStart(committee, cycleNumber);
+    const opensOn = cycleStart(committee, cycleNumber);
     if (new Date() < opensOn) {
       return res.status(400).json({ error: `Cycle ${cycleNumber} opens on ${opensOn.toDateString()}` });
+    }
+    if (!(Number(req.body.amount) > 0)) {
+      return res.status(400).json({ error: 'Amount must be more than 0' });
     }
     const existing = await Payment.find({ committee: req.params.id, member: member._id, cycleNumber });
     const alreadyPaid = existing.reduce((sum, p) => sum + p.amount, 0);
@@ -96,6 +113,7 @@ router.post('/:id/payments', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
 router.get('/:id/dashboard', async (req, res) => {
   try {
     const committee = await Committee.findById(req.params.id);
@@ -135,6 +153,7 @@ router.get('/:id/dashboard', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
 router.get('/:id/members', async (req, res) => {
   try {
     const members = await Member.find({ committee: req.params.id }).sort('turnNumber');
@@ -143,27 +162,7 @@ router.get('/:id/members', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
-router.get('/:id/cycles', async (req, res) => {
-  try {
-    const committee = await Committee.findById(req.params.id);
-    if (!committee) {
-      return res.status(404).json({ error: 'Committee not found' });
-    }
-    const payments = await Payment.find({ committee: committee._id });
-    const target = committee.amount * committee.memberCount;
-    const cycles = [];
-    for (let n = 1; n <= committee.memberCount; n++) {
-      const collected = payments
-        .filter((p) => p.cycleNumber === n)
-        .reduce((sum, p) => sum + p.amount, 0);
-            const start = cycleStart(committee, n);
-      cycles.push({ cycle: n, complete: collected >= target, start, started: start <= new Date() });
-    }
-    res.json(cycles);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
+
 router.delete('/:id/members/:memberId', async (req, res) => {
   try {
     const member = await Member.findOne({ _id: req.params.memberId, committee: req.params.id });
@@ -180,4 +179,27 @@ router.delete('/:id/members/:memberId', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
+router.get('/:id/cycles', async (req, res) => {
+  try {
+    const committee = await Committee.findById(req.params.id);
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
+    const payments = await Payment.find({ committee: committee._id });
+    const target = committee.amount * committee.memberCount;
+    const cycles = [];
+    for (let n = 1; n <= committee.memberCount; n++) {
+      const collected = payments
+        .filter((p) => p.cycleNumber === n)
+        .reduce((sum, p) => sum + p.amount, 0);
+      const start = cycleStart(committee, n);
+      cycles.push({ cycle: n, complete: collected >= target, start, started: start <= new Date() });
+    }
+    res.json(cycles);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 module.exports = router;
