@@ -145,3 +145,14 @@
 .pill-paid { background: var(--paid-bg); color: var(--paid-text); }
 .pill-partial { background: var(--partial-bg); color: var(--partial-text); }
 .pill-unpaid { background: var(--unpaid-bg); color: var(--unpaid-text); }
+
+.preview {
+  background: #FBF8F3;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+a.btn {
+  text-decoration: none;
+  display: inline-block;
+}
