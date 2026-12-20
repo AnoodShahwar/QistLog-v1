@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import AddMemberModal from './AddMemberModal';
 import Dashboard from './Dashboard';
 import RecordPaymentModal from './RecordPaymentModal';
+import ConfirmModal from './ConfirmModal';
+import Loading from './Loading';
 
 const API = 'http://localhost:5000/api';
 
@@ -24,6 +26,8 @@ function CommitteePage({ committeeId, onBack }) {
   const [showAdd, setShowAdd] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [showPay, setShowPay] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const [removeError, setRemoveError] = useState('');
 
   function loadMembers() {
     fetch(`${API}/committees/${committeeId}/members`)
@@ -49,28 +53,34 @@ function CommitteePage({ committeeId, onBack }) {
     setRefreshKey((k) => k + 1);
   }
 
-  async function handleDelete(member) {
-    if (!window.confirm(`Remove ${member.name} from this committee?`)) return;
-    const res = await fetch(`${API}/committees/${committeeId}/members/${member._id}`, {
+  function askRemove(member) {
+    setRemoveError('');
+    setRemoving(member);
+  }
+
+  async function confirmRemove() {
+    const res = await fetch(`${API}/committees/${committeeId}/members/${removing._id}`, {
       method: 'DELETE',
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error);
+      setRemoveError(data.error);
       return;
     }
+    setRemoving(null);
     loadMembers();
     setRefreshKey((k) => k + 1);
   }
 
   if (!committee) {
-    return <p className="muted">Loading...</p>;
+        return <Loading />;
   }
 
   return (
     <div>
-            <button className="back-link" onClick={onBack}>← Your committees</button>
-            <div className="page-head">
+      <button className="back-link" onClick={onBack}>← Your committees</button>
+
+      <div className="page-head">
         <div>
           <h2>{committee.name}</h2>
           <div>
@@ -87,7 +97,7 @@ function CommitteePage({ committeeId, onBack }) {
           <Dashboard committeeId={committeeId} memberCount={committee.memberCount} refreshKey={refreshKey} />
         </div>
 
-                <div className="layout-side">
+        <div className="layout-side">
           <div className="card">
             <div className="row">
               <h3>Manage members</h3>
@@ -111,7 +121,7 @@ function CommitteePage({ committeeId, onBack }) {
                     <p className="member-sub">{m.phone}</p>
                   </div>
                 </div>
-                <button className="remove-btn" onClick={() => handleDelete(m)}>Remove</button>
+                <button className="remove-btn" onClick={() => askRemove(m)}>Remove</button>
               </div>
             ))}
           </div>
@@ -133,6 +143,16 @@ function CommitteePage({ committeeId, onBack }) {
           memberCount={committee.memberCount}
           onClose={() => setShowPay(false)}
           onRecorded={handleRecorded}
+        />
+      )}
+      {removing && (
+        <ConfirmModal
+          title="Remove member"
+          message={`Remove ${removing.name} from this committee?`}
+          confirmLabel="Remove"
+          error={removeError}
+          onConfirm={confirmRemove}
+          onCancel={() => setRemoving(null)}
         />
       )}
     </div>

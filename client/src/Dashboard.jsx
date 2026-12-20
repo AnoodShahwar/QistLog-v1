@@ -39,7 +39,7 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
   }, [committeeId]);
 
   if (!data) {
-    return <p className="muted">Loading dashboard...</p>;
+        return <Loading />;
   }
 
   const targetPot = data.amountPerMember * memberCount;

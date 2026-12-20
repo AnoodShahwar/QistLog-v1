@@ -8,6 +8,7 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
     const [cycles, setCycles] = useState([]);
+      const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/committees/${committeeId}/cycles`)
@@ -22,6 +23,7 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setSaving(true);
 
     const res = await fetch(`${API}/committees/${committeeId}/payments`, {
       method: 'POST',
@@ -35,7 +37,8 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
     const data = await res.json();
 
     if (!res.ok) {
-      setError(data.error);
+            setError(data.error);
+      setSaving(false);
       return;
     }
     onRecorded();
@@ -72,7 +75,7 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
 
         <div className="actions">
           <button type="button" className="btn btn-light" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn">Save payment</button>
+                    <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving...' : 'Save payment'}</button>
         </div>
       </form>
     </div>
