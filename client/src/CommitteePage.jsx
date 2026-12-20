@@ -20,7 +20,7 @@ function initials(name) {
     .toUpperCase();
 }
 
-function CommitteePage({ committeeId, onBack }) {
+function CommitteePage({ committeeId, onBack, onDeleted }) {
   const [committee, setCommittee] = useState(null);
   const [members, setMembers] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
@@ -28,6 +28,8 @@ function CommitteePage({ committeeId, onBack }) {
   const [showPay, setShowPay] = useState(false);
   const [removing, setRemoving] = useState(null);
   const [removeError, setRemoveError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   function loadMembers() {
     fetch(`${API}/committees/${committeeId}/members`)
@@ -72,8 +74,27 @@ function CommitteePage({ committeeId, onBack }) {
     setRefreshKey((k) => k + 1);
   }
 
+  function askDeleteCommittee() {
+    setDeleteError('');
+    setDeleting(true);
+  }
+
+  async function confirmDeleteCommittee() {
+    try {
+      const res = await fetch(`${API}/committees/${committeeId}/trash`, { method: 'PATCH' });
+      const data = await res.json();
+      if (!res.ok) {
+        setDeleteError(data.error);
+        return;
+      }
+      onDeleted();
+    } catch {
+      setDeleteError('Could not reach the server. Try again in a moment.');
+    }
+  }
+
   if (!committee) {
-        return <Loading />;
+    return <Loading />;
   }
 
   return (
@@ -128,6 +149,10 @@ function CommitteePage({ committeeId, onBack }) {
         </div>
       </div>
 
+      <div className="page-foot">
+        <button className="btn btn-light" onClick={askDeleteCommittee}>Delete committee</button>
+      </div>
+
       {showAdd && (
         <AddMemberModal
           committeeId={committeeId}
@@ -153,6 +178,16 @@ function CommitteePage({ committeeId, onBack }) {
           error={removeError}
           onConfirm={confirmRemove}
           onCancel={() => setRemoving(null)}
+        />
+      )}
+      {deleting && (
+        <ConfirmModal
+          title="Delete committee"
+          message={`Delete ${committee.name}? It moves to the danger zone on your main page, where you can restore it or delete it permanently.`}
+          confirmLabel="Delete"
+          error={deleteError}
+          onConfirm={confirmDeleteCommittee}
+          onCancel={() => setDeleting(false)}
         />
       )}
     </div>

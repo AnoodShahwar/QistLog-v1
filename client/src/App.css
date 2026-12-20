@@ -683,3 +683,55 @@ a.btn {
     transform: rotate(calc(var(--i) * 25.7deg)) translateY(-110px) rotate(225deg) scale(0.6);
   }
 }
+.danger-zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 12px;
+}
+
+.danger-zone h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  color: var(--unpaid-text);
+}
+.page-foot {
+  margin-top: 28px;
+}
+
+.trash-section {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.trash-section h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--unpaid-text);
+}
+
+.trash-note {
+  margin-bottom: 12px !important;
+}
+
+.trash-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.trash-row h3 {
+  margin: 0;
+}
+
+.trash-actions {
+  display: flex;
+  gap: 8px;
+}

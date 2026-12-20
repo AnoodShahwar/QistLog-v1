@@ -33,7 +33,16 @@ router.post('/', async (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
-    const committees = await Committee.find();
+    const committees = await Committee.find({ deletedAt: null });
+    res.json(committees);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get('/deleted', async (req, res) => {
+  try {
+    const committees = await Committee.find({ deletedAt: { $ne: null } });
     res.json(committees);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -47,6 +56,56 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Committee not found' });
     }
     res.json(committee);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.patch('/:id/trash', async (req, res) => {
+  try {
+    const committee = await Committee.findByIdAndUpdate(
+      req.params.id,
+      { deletedAt: new Date() },
+      { new: true }
+    );
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
+    res.json(committee);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.patch('/:id/restore', async (req, res) => {
+  try {
+    const committee = await Committee.findByIdAndUpdate(
+      req.params.id,
+      { deletedAt: null },
+      { new: true }
+    );
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
+    res.json(committee);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.delete('/:id', async (req, res) => {
+  try {
+    const committee = await Committee.findById(req.params.id);
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
+    if (!committee.deletedAt) {
+      return res.status(400).json({ error: 'Move this committee to the danger zone first' });
+    }
+    await Payment.deleteMany({ committee: committee._id });
+    await Member.deleteMany({ committee: committee._id });
+    await committee.deleteOne();
+    res.json({ message: 'Committee deleted permanently' });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

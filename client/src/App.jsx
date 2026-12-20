@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import CreateCommitteeModal from './CreateCommitteeModal';
 import CommitteePage from './CommitteePage';
+import ConfirmModal from './ConfirmModal';
 import Loading from './Loading';
 import Logo from './Logo';
 
@@ -17,20 +18,29 @@ function formatDate(date) {
 
 function App() {
   const [committees, setCommittees] = useState([]);
+  const [deleted, setDeleted] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  const [purging, setPurging] = useState(null);
+  const [purgeError, setPurgeError] = useState('');
 
   function loadCommittees() {
     setLoadError(false);
-    fetch(`${API}/committees`)
-      .then((res) => {
+    Promise.all([
+      fetch(`${API}/committees`).then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
-      })
-      .then((data) => {
-        setCommittees(data);
+      }),
+      fetch(`${API}/committees/deleted`).then((res) => {
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+      }),
+    ])
+      .then(([active, trashed]) => {
+        setCommittees(active);
+        setDeleted(trashed);
         setLoaded(true);
       })
       .catch(() => {
@@ -48,10 +58,39 @@ function App() {
     loadCommittees();
   }
 
+  async function restore(c) {
+    await fetch(`${API}/committees/${c._id}/restore`, { method: 'PATCH' });
+    loadCommittees();
+  }
+
+  function askPurge(c) {
+    setPurgeError('');
+    setPurging(c);
+  }
+
+  async function confirmPurge() {
+    try {
+      const res = await fetch(`${API}/committees/${purging._id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) {
+        setPurgeError(data.error);
+        return;
+      }
+      setPurging(null);
+      loadCommittees();
+    } catch {
+      setPurgeError('Could not reach the server. Try again in a moment.');
+    }
+  }
+
   if (selectedId) {
     return (
       <div className="page">
-        <CommitteePage committeeId={selectedId} onBack={() => setSelectedId(null)} />
+        <CommitteePage
+          committeeId={selectedId}
+          onBack={() => setSelectedId(null)}
+          onDeleted={() => { setSelectedId(null); loadCommittees(); }}
+        />
       </div>
     );
   }
@@ -120,8 +159,38 @@ function App() {
         </div>
       )}
 
+      {loaded && !loadError && deleted.length > 0 && (
+        <div className="trash-section">
+          <h2>Danger zone</h2>
+          <p className="muted small trash-note">Deleted committees. Restore them, or delete them permanently.</p>
+          {deleted.map((c) => (
+            <div className="card trash-row" key={c._id}>
+              <div>
+                <h3>{c.name}</h3>
+                <p className="muted small">Deleted {formatDate(c.deletedAt)}</p>
+              </div>
+              <div className="trash-actions">
+                <button className="btn btn-light" onClick={() => restore(c)}>Restore</button>
+                <button className="btn btn-danger" onClick={() => askPurge(c)}>Delete permanently</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {showCreate && (
         <CreateCommitteeModal onClose={() => setShowCreate(false)} onCreated={handleCreated} />
+      )}
+
+      {purging && (
+        <ConfirmModal
+          title="Delete permanently"
+          message={`Permanently delete ${purging.name}? Its members and all payments are erased and this can't be undone.`}
+          confirmLabel="Delete permanently"
+          error={purgeError}
+          onConfirm={confirmPurge}
+          onCancel={() => setPurging(null)}
+        />
       )}
     </div>
   );
