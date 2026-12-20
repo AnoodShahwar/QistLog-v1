@@ -5,6 +5,13 @@ const Payment = require('../models/Payment');
 
 const router = express.Router();
 
+function cycleStart(committee, n) {
+  const d = new Date(committee.startDate);
+  if (committee.cycleType === 'weekly') d.setDate(d.getDate() + (n - 1) * 7);
+  else d.setMonth(d.getMonth() + (n - 1));
+  return d;
+}
+
 router.post('/', async (req, res) => {
   try {
     const committee = await Committee.create(req.body);
@@ -69,6 +76,10 @@ router.post('/:id/payments', async (req, res) => {
         const cycleNumber = Number(req.body.cycleNumber);
             if (!Number.isInteger(cycleNumber) || cycleNumber < 1 || cycleNumber > committee.memberCount) {
       return res.status(400).json({ error: `Cycle must be between 1 and ${committee.memberCount}` });
+    }
+        const opensOn = cycleStart(committee, cycleNumber);
+    if (new Date() < opensOn) {
+      return res.status(400).json({ error: `Cycle ${cycleNumber} opens on ${opensOn.toDateString()}` });
     }
     const existing = await Payment.find({ committee: req.params.id, member: member._id, cycleNumber });
     const alreadyPaid = existing.reduce((sum, p) => sum + p.amount, 0);
@@ -145,7 +156,8 @@ router.get('/:id/cycles', async (req, res) => {
       const collected = payments
         .filter((p) => p.cycleNumber === n)
         .reduce((sum, p) => sum + p.amount, 0);
-      cycles.push({ cycle: n, complete: collected >= target });
+            const start = cycleStart(committee, n);
+      cycles.push({ cycle: n, complete: collected >= target, start, started: start <= new Date() });
     }
     res.json(cycles);
   } catch (err) {

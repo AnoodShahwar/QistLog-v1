@@ -14,7 +14,7 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
       .then((res) => res.json())
       .then((data) => {
         setCycles(data);
-        const firstOpen = data.find((c) => !c.complete);
+                const firstOpen = data.find((c) => !c.complete && c.started);
         if (firstOpen) setCycleNumber(firstOpen.cycle);
       });
   }, [committeeId]);
@@ -58,8 +58,9 @@ function RecordPaymentModal({ committeeId, members, memberCount, onClose, onReco
         <label>Cycle number</label>
                         <select value={cycleNumber} onChange={(e) => setCycleNumber(e.target.value)}>
           {cycles.map((c) => (
-            <option key={c.cycle} value={c.cycle} disabled={c.complete}>
-              Cycle {c.cycle}{c.complete ? ' · done' : ''}
+                        <option key={c.cycle} value={c.cycle} disabled={c.complete || !c.started}>
+              Cycle {c.cycle} · {new Date(c.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {c.complete ? ' · done' : !c.started ? ' · not open yet' : ''}
             </option>
           ))}
         </select>
