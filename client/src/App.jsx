@@ -43,14 +43,16 @@ if (selectedId) {
         <button className="btn" onClick={() => setShowCreate(true)}>New committee</button>
       </div>
 
-      {committees.map((c) => (
-        <div className="card clickable" key={c._id} onClick={() => setSelectedId(c._id)}>
-          <h3>{c.name}</h3>
-          <p className="muted">
-            {formatMoney(c.amount)} · {c.cycleType} · {c.memberCount} members
-          </p>
-        </div>
-      ))}
+            <div className="grid">
+        {committees.map((c) => (
+          <div className="card clickable" key={c._id} onClick={() => setSelectedId(c._id)}>
+            <h3>{c.name}</h3>
+            <p className="muted">
+              {formatMoney(c.amount)} · {c.cycleType} · {c.memberCount} members
+            </p>
+          </div>
+        ))}
+      </div>
 
       {showCreate && (
         <CreateCommitteeModal onClose={() => setShowCreate(false)} onCreated={handleCreated} />

@@ -34,10 +34,12 @@ function CommitteePage({ committeeId, onBack }) {
     loadMembers();
     setRefreshKey((k) => k + 1);
   }
-function handleRecorded() {
-  setShowPay(false);
-  setRefreshKey((k) => k + 1);
-}
+
+  function handleRecorded() {
+    setShowPay(false);
+    setRefreshKey((k) => k + 1);
+  }
+
   async function handleDelete(member) {
     if (!window.confirm(`Remove ${member.name} from this committee?`)) return;
     const res = await fetch(`${API}/committees/${committeeId}/members/${member._id}`, {
@@ -51,6 +53,7 @@ function handleRecorded() {
     loadMembers();
     setRefreshKey((k) => k + 1);
   }
+
   if (!committee) {
     return <p className="muted">Loading...</p>;
   }
@@ -63,20 +66,28 @@ function handleRecorded() {
         {formatMoney(committee.amount)} · {committee.cycleType} · {committee.memberCount} members
       </p>
       <button className="btn back" onClick={() => setShowPay(true)}>Record payment</button>
-<Dashboard committeeId={committeeId} memberCount={committee.memberCount} refreshKey={refreshKey} />
-      <div className="row">
-        <h3>Members</h3>
-        <button className="btn" onClick={() => setShowAdd(true)}>Add member</button>
-      </div>
 
-      {members.length === 0 && <p className="muted">No members yet.</p>}
-      {members.map((m) => (
-                <div className="card" key={m._id}>
-          <h3>{m.turnNumber}. {m.name}</h3>
-          <p className="muted">{m.phone}</p>
-          <button className="btn btn-light" onClick={() => handleDelete(m)}>Remove</button>
+      <div className="layout">
+        <div className="layout-main">
+          <Dashboard committeeId={committeeId} memberCount={committee.memberCount} refreshKey={refreshKey} />
         </div>
-      ))}
+
+        <div className="layout-side">
+          <div className="row">
+            <h3>Members</h3>
+            <button className="btn" onClick={() => setShowAdd(true)}>Add member</button>
+          </div>
+
+          {members.length === 0 && <p className="muted">No members yet.</p>}
+          {members.map((m) => (
+            <div className="card" key={m._id}>
+              <h3>{m.turnNumber}. {m.name}</h3>
+              <p className="muted">{m.phone}</p>
+              <button className="btn btn-light" onClick={() => handleDelete(m)}>Remove</button>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {showAdd && (
         <AddMemberModal
@@ -87,14 +98,14 @@ function handleRecorded() {
         />
       )}
       {showPay && (
-  <RecordPaymentModal
-    committeeId={committeeId}
-    members={members}
-    memberCount={committee.memberCount}
-    onClose={() => setShowPay(false)}
-    onRecorded={handleRecorded}
-  />
-)}
+        <RecordPaymentModal
+          committeeId={committeeId}
+          members={members}
+          memberCount={committee.memberCount}
+          onClose={() => setShowPay(false)}
+          onRecorded={handleRecorded}
+        />
+      )}
     </div>
   );
 }

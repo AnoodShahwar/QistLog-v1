@@ -165,3 +165,34 @@ a.btn {
   text-decoration: none;
   display: inline-block;
 }
+
+.layout {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .page {
+    max-width: 1040px;
+    padding: 32px 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid .card {
+    margin-bottom: 0;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
