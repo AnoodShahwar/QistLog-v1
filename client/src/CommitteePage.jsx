@@ -4,6 +4,7 @@ import Dashboard from './Dashboard';
 import RecordPaymentModal from './RecordPaymentModal';
 import ConfirmModal from './ConfirmModal';
 import Loading from './Loading';
+import EditMemberModal from './EditMemberModal';
 
 import { API } from './api';
 
@@ -30,6 +31,7 @@ function CommitteePage({ committeeId, onBack, onDeleted }) {
   const [removeError, setRemoveError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [editing, setEditing] = useState(null);
 
   function loadMembers() {
     fetch(`${API}/committees/${committeeId}/members`)
@@ -145,7 +147,10 @@ function CommitteePage({ committeeId, onBack, onDeleted }) {
                     <p className="member-sub">{m.phone}</p>
                   </div>
                 </div>
-                <button className="remove-btn" onClick={() => askRemove(m)}>Remove</button>
+                <div className="row-actions">
+                  <button className="remove-btn edit-btn" onClick={() => setEditing(m)}>Edit</button>
+                  <button className="remove-btn" onClick={() => askRemove(m)}>Remove</button>
+                </div>
               </div>
             ))}
           </div>
@@ -167,6 +172,18 @@ function CommitteePage({ committeeId, onBack, onDeleted }) {
           memberCount={committee.memberCount}
           onClose={() => setShowPay(false)}
           onRecorded={handleRecorded}
+        />
+      )}
+            {editing && (
+        <EditMemberModal
+          committeeId={committeeId}
+          member={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            loadMembers();
+            setRefreshKey((k) => k + 1);
+          }}
         />
       )}
       {removing && (

@@ -753,3 +753,15 @@ a.btn {
 .page-head {
   flex-wrap: wrap;
 }
+.row-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.edit-btn:hover {
+  color: var(--teal);
+}
+
+.hint {
+  margin-top: 12px !important;
+}
