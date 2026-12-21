@@ -114,7 +114,7 @@ function App() {
         <div className="card empty">
           <h3>Could not load your committees</h3>
           <p className="muted">The server may be off or still waking up. Check that it is running, then try again.</p>
-          <button className="btn" onClick={loadCommittees}>Try again</button>
+                    <button className="btn" onClick={() => { setLoaded(false); loadCommittees(); }}>Try again</button>
         </div>
       )}
 
