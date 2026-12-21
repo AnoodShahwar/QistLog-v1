@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
 import MessageModal from './MessageModal';
-import Loading from './Loading';
 import CountUp from './CountUp';
-
+import Loading from './Loading';
 import { API } from './api';
 
 function formatMoney(amount) {
@@ -23,14 +22,15 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
   const [data, setData] = useState(null);
   const [cycles, setCycles] = useState([]);
   const [showMsg, setShowMsg] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const initialised = useRef(false);
+  const prev = useRef(null);
 
   useEffect(() => {
     fetch(`${API}/committees/${committeeId}/dashboard?cycle=${cycle}`)
       .then((res) => res.json())
       .then((d) => setData(d));
   }, [committeeId, cycle, refreshKey]);
-
-    const initialised = useRef(false);
 
   useEffect(() => {
     fetch(`${API}/committees/${committeeId}/cycles`)
@@ -55,8 +55,9 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
     }
     prev.current = { cycle: data.cycle, complete };
   }, [data, memberCount]);
+
   if (!data) {
-        return <Loading />;
+    return <Loading />;
   }
 
   const targetPot = data.amountPerMember * memberCount;
@@ -96,14 +97,14 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         ))}
       </div>
 
-            <div className={`pot ${celebrate ? 'pot-glow' : ''}`}>
+      <div className={`pot ${celebrate ? 'pot-glow' : ''}`}>
         {celebrate && (
           <div className="confetti" aria-hidden="true">
             {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ '--i': i }}></span>)}
           </div>
         )}
         <p className="pot-label">Total pot</p>
-                <p className="pot-amount"><CountUp value={targetPot} format={formatMoney} /></p>
+        <p className="pot-amount"><CountUp value={targetPot} format={formatMoney} /></p>
         <p className="pot-sub">
           Cycle {cycle} of {memberCount}
           {nextCycle && ` · next cycle opens ${new Date(nextCycle.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
@@ -111,7 +112,7 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
         <div className="bar">
           <div className="bar-fill" style={{ width: `${percent}%` }}></div>
         </div>
-                <p className="pot-sub">Collected <CountUp value={data.totalCollected} format={formatMoney} /> ({percent}%)</p>
+        <p className="pot-sub">Collected <CountUp value={data.totalCollected} format={formatMoney} /> ({percent}%)</p>
       </div>
 
       {!data.payoutTo && <p className="muted">No member has turn {cycle} yet</p>}
