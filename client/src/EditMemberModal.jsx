@@ -4,6 +4,7 @@ import { API } from './api';
 function EditMemberModal({ committeeId, member, onClose, onSaved }) {
   const [name, setName] = useState(member.name);
   const [phone, setPhone] = useState(member.phone || '');
+  const [turnNumber, setTurnNumber] = useState(member.turnNumber);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -16,7 +17,7 @@ function EditMemberModal({ committeeId, member, onClose, onSaved }) {
       const res = await fetch(`${API}/committees/${committeeId}/members/${member._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone }),
+        body: JSON.stringify({ name, phone, turnNumber: Number(turnNumber) }),
       });
       const data = await res.json();
 
@@ -43,7 +44,9 @@ function EditMemberModal({ committeeId, member, onClose, onSaved }) {
         <label>Phone</label>
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
 
-        <p className="muted small hint">Turn {member.turnNumber} can't be changed here.</p>
+        <label>Turn number</label>
+        <input type="number" min="1" value={turnNumber} onChange={(e) => setTurnNumber(e.target.value)} required />
+        <p className="muted small hint">If another member has this turn, you swap turns with them. Turns of cycles that already started can't change.</p>
 
         {error && <p className="error">{error}</p>}
 

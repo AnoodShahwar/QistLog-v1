@@ -263,6 +263,10 @@ router.get('/:id/cycles', async (req, res) => {
 
 router.patch('/:id/members/:memberId', async (req, res) => {
   try {
+    const committee = await Committee.findById(req.params.id);
+    if (!committee) {
+      return res.status(404).json({ error: 'Committee not found' });
+    }
     const member = await Member.findOne({ _id: req.params.memberId, committee: req.params.id });
     if (!member) {
       return res.status(404).json({ error: 'Member not found in this committee' });
@@ -271,6 +275,26 @@ router.patch('/:id/members/:memberId', async (req, res) => {
     if (!name) {
       return res.status(400).json({ error: 'Name is required' });
     }
+
+    const newTurn = Number(req.body.turnNumber);
+    if (!Number.isInteger(newTurn) || newTurn < 1 || newTurn > committee.memberCount) {
+      return res.status(400).json({ error: `Turn must be between 1 and ${committee.memberCount}` });
+    }
+
+    const oldTurn = member.turnNumber;
+    if (newTurn !== oldTurn) {
+      const now = new Date();
+      if (cycleStart(committee, oldTurn) <= now || cycleStart(committee, newTurn) <= now) {
+        return res.status(400).json({ error: "Turns for cycles that have already started can't be changed" });
+      }
+      const other = await Member.findOne({ committee: req.params.id, turnNumber: newTurn });
+      if (other) {
+        other.turnNumber = oldTurn;
+        await other.save();
+      }
+      member.turnNumber = newTurn;
+    }
+
     member.name = name;
     member.phone = String(req.body.phone || '').trim();
     await member.save();
