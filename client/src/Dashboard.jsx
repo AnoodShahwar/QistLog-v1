@@ -30,17 +30,20 @@ function Dashboard({ committeeId, memberCount, refreshKey }) {
       .then((d) => setData(d));
   }, [committeeId, cycle, refreshKey]);
 
+    const initialised = useRef(false);
+
   useEffect(() => {
     fetch(`${API}/committees/${committeeId}/cycles`)
       .then((res) => res.json())
       .then((c) => {
         setCycles(c);
-        const started = c.filter((x) => x.started);
-        if (started.length > 0) setCycle(started[started.length - 1].cycle);
+        if (!initialised.current) {
+          initialised.current = true;
+          const started = c.filter((x) => x.started);
+          if (started.length > 0) setCycle(started[started.length - 1].cycle);
+        }
       });
-  }, [committeeId]);
-  const [celebrate, setCelebrate] = useState(false);
-  const prev = useRef(null);
+  }, [committeeId, refreshKey]);
 
   useEffect(() => {
     if (!data) return;
