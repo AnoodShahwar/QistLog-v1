@@ -43,20 +43,23 @@ QistLog keeps one shared record instead. It **never moves any money**. It only r
 
 ## 📱 Screenshots
 
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/landing.png" width="300" alt="Landing page"><br><sub><b>Your committees</b></sub></td>
-    <td align="center"><img src="screenshots/dashboard-office.png" width="300" alt="Cycle dashboard"><br><sub><b>Cycle dashboard</b></sub></td>
-    <td align="center"><img src="screenshots/message-popup.png" width="300" alt="Generate message"><br><sub><b>Generate a message</b></sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/landing.png" width="100%" alt="Your committees">
+</p>
 
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/mobile-landing.png" width="230" alt="Landing page on a phone"><br><sub><b>On a phone</b></sub></td>
-    <td align="center"><img src="screenshots/mobile-dashboard.png" width="230" alt="Cycle dashboard on a phone"><br><sub><b>The dashboard on a phone</b></sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/dashboard-office.png" width="100%" alt="Cycle dashboard">
+</p>
+
+<p align="center">
+  <img src="screenshots/message-popup.png" width="100%" alt="Generate a message">
+</p>
+
+<p align="center">
+  <img src="screenshots/mobile-landing.png" width="300" alt="Landing page on a phone">
+  &nbsp;&nbsp;
+  <img src="screenshots/mobile-dashboard.png" width="300" alt="Cycle dashboard on a phone">
+</p>
 
 ## 🚶 How it works
 
