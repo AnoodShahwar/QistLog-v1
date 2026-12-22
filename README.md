@@ -105,7 +105,7 @@ The server does the thinking, and the screen only shows the result.
 - 📅 **Month-end dates.** A start date late in the month can shift a day or two in shorter months.
 - 🐢 **The server may be slow to answer** after a quiet period, because it wakes up on the first request.
 - 📨 **Messages are text you send yourself.** The app doesn't send anything.
-- 🧪 **Tested by hand** on a laptop and one Android phone. There are no automated tests yet.
+- 🧪 **Tested by hand.** I tried every API route with Thunder Client and used the app on a laptop and one Android phone. There are no automated tests yet.
 
 ## 🧰 Tech
 
@@ -115,6 +115,7 @@ The server does the thinking, and the screen only shows the result.
 | Backend | Node.js, Express |
 | Database | MongoDB Atlas, Mongoose |
 | Hosting | Vercel (frontend and backend) |
+| Testing | Thunder Client (VS Code) for API requests, plus manual testing in the browser |
 
 <details>
 <summary><b>📁 Project layout</b></summary>
